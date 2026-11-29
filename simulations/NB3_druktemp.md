@@ -526,7 +526,13 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+def pressure(m, N, v_avg, A): 
+    return m*N*(v_avg)**2/(A*2)
+
+P = pressure(1.0, 40, 1.0, 100)
+
+print("De gemiddelde druk is P = ", P, ". ")
+print("De waarde lijkt goed overeen te komen met de waarde op de assen in de bovenstaande grafiek. Dit bevestigd de code. ")
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -540,7 +546,28 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+Er geldt onderstaande formule, deze geldt in drie dimensies. 
+
+$P = \frac{F}{A} = \frac{dp / dt}{6\cdot l^2} \approx \frac{\Delta p}{6\cdot l^2\Delta t} = \frac{2mv_x}{6\cdot l^2\Delta t}$
+
+Voor de gemiddelde druk geldt de volgende formule. 
+
+$\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i}}{6\cdot l^2\Delta t} = \sum_{i=1}^{N} \frac{2mv_{x,i}}{6\cdot l^2 (2l/v_{x,i})} = \frac{m}{6\cdot l^3} \sum_{i=1}^{N} v_{x,i}^2 = \frac{mN}{6\cdot V} \left< v_x^2\right>$
+
+Er geldt dus de volgende formule voor de gemiddelde druk. 
+
+$\left< P \right> = \frac{mN}{6\cdot V} \frac{\left< v^2\right>}{3} = \frac {N\cdot f\cdot k\cdot T}{18\cdot V} = \frac {N\cdot k\cdot T}{6\cdot V}$
+
+Er geldt ook de algemene gaswet, zie de volgende formule. 
+
+$P\cdot V = n\cdot R\cdot T$
+
+Hierdoor geldt er dus voor de constanten de volgende formule. 
+
+$n\cdot R = N\cdot k \implies R = N_A\cdot k$
+
+Hierin is $N_A$ de constante van Avogadro
 ```
 
 
