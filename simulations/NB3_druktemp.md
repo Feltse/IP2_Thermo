@@ -566,8 +566,6 @@ $P\cdot V = n\cdot R\cdot T$
 Hierdoor geldt er dus voor de constanten de volgende formule. 
 
 $n\cdot R = N\cdot k \implies R = N_A\cdot k$
-
-Hierin is $N_A$ de constante van Avogadro
 ```
 
 
