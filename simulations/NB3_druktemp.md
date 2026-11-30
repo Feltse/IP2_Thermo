@@ -454,13 +454,7 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
-
-particles = []
-pressures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
-
-create_particles(particles)
-for i in range(100):
+for i in range(500):
     take_time_step(particles)
     # vastleggen van druk per tijdstap
     pressures[i] = pressure
@@ -472,6 +466,7 @@ plt.ylabel('Pressure [a.u.]')
 plt.plot(times, pressures, '-r')
 
 plt.show()
+print(np.mean(pressures))
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -549,15 +544,15 @@ Geef hier de relatie tussen de constanten...
 
 Er geldt onderstaande formule, deze geldt in drie dimensies. 
 
-$P = \frac{F}{A} = \frac{dp / dt}{6\cdot l^2} \approx \frac{\Delta p}{6\cdot l^2\Delta t} = \frac{2mv_x}{6\cdot l^2\Delta t}$
+$P = \frac{F}{A} = \frac{dp / dt}{l^2} \approx \frac{\Delta p}{l^2\Delta t} = \frac{\Delta p_x + \Delta p_y + \Delta p_z}{l^2\Delta t} = $
 
 Voor de gemiddelde druk geldt de volgende formule. 
 
-$\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i}}{6\cdot l^2\Delta t} = \sum_{i=1}^{N} \frac{2mv_{x,i}}{6\cdot l^2 (2l/v_{x,i})} = \frac{m}{6\cdot l^3} \sum_{i=1}^{N} v_{x,i}^2 = \frac{mN}{6\cdot V} \left< v_x^2\right>$
+$\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i} + 2m_iv_{y,i} + 2m_iv_{z,i}}{l^2\Delta t} = \sum_{i=1}^{N} \frac{\frac{2mv_x}{2l/v_x} + \frac{2mv_y}{2l/v_y} + \frac{2mv_z}{2l/v_z}}{l^2} = \frac{m}{l^3} \sum_{i=1}^{N} v_{,i}^2 = \frac{mN}{V} \left< v^2\right>$
 
 Er geldt dus de volgende formule voor de gemiddelde druk. 
 
-$\left< P \right> = \frac{mN}{6\cdot V} \frac{\left< v^2\right>}{3} = \frac {N\cdot f\cdot k\cdot T}{18\cdot V} = \frac {N\cdot k\cdot T}{6\cdot V}$
+$\left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3} = \frac {N\cdot f\cdot k\cdot T}{3\cdot V} = \frac {N\cdot k\cdot T}{V}$
 
 Er geldt ook de algemene gaswet, zie de volgende formule. 
 
