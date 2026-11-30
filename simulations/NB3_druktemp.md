@@ -548,7 +548,7 @@ $P = \frac{F}{A} = \frac{dp / dt}{l^2} \approx \frac{\Delta p}{l^2\Delta t} = \f
 
 Voor de gemiddelde druk geldt de volgende formule. 
 
-$\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i} + 2m_iv_{y,i} + 2m_iv_{z,i}}{l^2\Delta t} = \sum_{i=1}^{N} \frac{\frac{2mv_x}{2l/v_x} + \frac{2mv_y}{2l/v_y} + \frac{2mv_z}{2l/v_z}}{l^2} = \frac{m}{l^3} \sum_{i=1}^{N} v_{,i}^2 = \frac{mN}{V} \left< v^2\right>$
+$\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i} + 2m_iv_{y,i} + 2m_iv_{z,i}}{l^2\Delta t} = \sum_{i=1}^{N} \frac{\frac{2mv_x}{2l/v_x} + \frac{2mv_y}{2l/v_y} + \frac{2mv_z}{2l/v_z}}{l^2} = \frac{m}{l^3} \sum_{i=1}^{N} v_{i}^2 = \frac{mN}{V} \left< v^2\right>$
 
 Er geldt dus de volgende formule voor de gemiddelde druk. 
 
