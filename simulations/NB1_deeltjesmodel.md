@@ -80,41 +80,8 @@ Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seco
 
 ```python
 %reset -f  #clears memory as we don't need it further down 
-
-# Beginwaarden
-dt = 2                #s
-t_e = 10                   #s
-N = int(t_e/dt)+1
-t = np.arange(0,t_e+dt,dt) #s
-
-# fietser 1
-x_1 = np.zeros(N)          #m     maakt array van lengte N met alleen maar waarde 0.
-v_1 = 5                    #m/s
-
-# fietser 2
-x_2 = np.zeros(N)          #m     
-v_2 = np.zeros(N)          #m/s     
-a_2 = .5                   #m/s^2     
-
-# Uitvoeren van de simulatie
-for i in range(0,N-1):
-    x_1[i+1] = x_1[i] + v_1*dt
-    
-    x_2[i+1] = x_2[i] + v_2[i]*dt
-    v_2[i+1] = v_2[i] + a_2*dt
-
-# Plotten van de gegevens.    
-plt.figure()
-
-plt.xlabel('$t$(s)')
-plt.ylabel('$x$(m)')
-
-plt.plot(t,x_1,'r.', markersize=2, label='fietser 1')
-plt.plot(t,x_2,'b.', markersize=2, label='fietser 2')
-
-plt.show()
-
-#Er zullen minder datapunten worden geplot, de afgelegde weg zou echter hetzelfde moeten blijgven aangezien dt groter wordt en bij constante snelheid dx ook groter wordt. 
+# Er zullen minder datapunten zijn, en de afgelegde weg zou hetzelfde moeten blijven, aangezien dt evenveel groter wordt als dat er minder datapunten zijn. Voor elke stap neemt de afgelegde weg meer toe.
+# Maar er zijn minder stappen, zodat aan het einde je bij dezelfde x-waarde uitkomt.
 ```
 
 ## Naar een deeltjesmodel
@@ -553,10 +520,11 @@ def init():
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if (np.abs(particle.r[0]) >= 10): 
-        particle.v[0] = -1*particle.v[0] #De x-richting laten omdraaien
-    if (np.abs(particle.r[1]) >= 10): 
-        particle.v[1] = -1*particle.v[1] #De y-richting laten omdraaien
+    ### YOUR CODE HERE ###
+    if (np.abs(particle.r[0]) >= 10):
+        particle.v[0] *= -1
+    if (np.abs(particle.r[1]) >= np.abs(10)):
+        particle.v[1] *= -1
     return dot,
 
 # Create animation
@@ -598,7 +566,7 @@ class ParticleClass:
 
 
 ```python
-# Maken van de class met versnelling![download.png](attachment:2c9ea374-faa4-41b0-84bd-ef18aec4710d.png)
+# Maken van de class met versnelling
 class ParticleClass:
     def __init__(self, m, v, r, R):
         self.m = m                         # mass of the particle
@@ -607,17 +575,15 @@ class ParticleClass:
         self.R = R                         # radius of the particle
 
     def update_position(self):
-        self.r[0] += self.v[0] * dt
-        self.r[1] += self.v[1] * dt + 1/2 * a * dt**2 
-
-    #Het toevoegen van de versnelling
+        self.r += self.v * dt
+    
     def update_velocity(self, a):
         self.v[1] += a*dt
-
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
-particle = ParticleClass(m=1.0, v=[5.0, 9.0], r=[0.0, 0.0],R=1.0)  
+a = -9.81
+particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
 a = -9.81 #De valversnelling van de zwaartekracht
 # Create the figure and axis
@@ -644,10 +610,10 @@ def update(frame):
     
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
-    if (np.abs(particle.r[0]) >= 10): 
-        particle.v[0] = -1*particle.v[0] #De deeltjes laten botsen met de wand
-    if (np.abs(particle.r[1]) >= 10): 
-        particle.v[1] = -1*particle.v[1]
+    if (np.abs(particle.r[0]) >= 10):
+        particle.v[0] *= -1
+    if (np.abs(particle.r[1]) >= np.abs(10)):
+        particle.v[1] *= -1
     return dot,
 
 # Create animation
@@ -755,10 +721,10 @@ dt = 0.1         # time step
 num_steps = 500  # number of time steps
 particleA = ParticleClass(m=1.0, v=[0, 0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
-particleB = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)
+particleB = ParticleClass(m=1.0, v=[0, 2], r=[1.0, 0.0],R=1.0)
 track_x_A = []
-track_x_B = []
 track_y_A = []
+track_x_B = []
 track_y_B = []
 
 # Create the figure and axis
