@@ -261,20 +261,23 @@ En als je wilt gaan voor een uitdaging:
 
 ```python
 ### YOUR CODE HERE ###
-particle_list = []
+particle_array_2 = []
+v_array = np.random.randint(-5,5,10)
+for i in range(10):
+    particle_array_2.append(ParticleClass(m=1.0, v=[v_array[i], 0], r=[i, 0.0],R=1.0))
 
-v_array = np.random.randint(-5, 5, 10)
+dt = 1.0
 
-for i in range(0, 10): 
-    particle_list.append(ParticleClass(m=1.0, v=[v_array[i], 0], r=[start_x, 0.0],R=1.0)) #De tien deeltjes
+plt.figure(figsize = (8,6))
 
-plt.figure(figsize=(8, 6))
-
-for particle, particle_object in enumerate(particle_list): 
-    plt.plot(particle_object.r[0], particle_object.r[1], "k.")
-    particle_object.update_position(1.0)
-    plt.plot(particle_object.r[0], particle_object.r[1], "r.")
+for particle, particle_object in enumerate(particle_array_2):
+    plt.plot(particle_object.r[0], particle_object.r[1], 'k.')
+    particle_object.update_position(dt)
+    plt.plot(particle_object.r[0], particle_object.r[1], 'r.')
 plt.show()
+    
+
+
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -307,14 +310,7 @@ lengte_langzaam = eind - start
 
 print("Dit kostte ", lengte_langzaam, "seconde!")
 
-start_2 = time.time()
-
-new_array = np.append(array,np.random.rand(1, N))
-
-eind_2 = time.time()
-lengte_2 = eind_2 - start_2
-print("Dit kostte ", lengte, " en ", lengte_2, "seconde!")
-snelheid = lengte-lengte_2
+keer_sneller = lengte_langzaam/lengte_snel
 ```
 
 Idealiter draaien we de bovenstaande code een aantal keer zodat we een goede schatting hebben van de rekentijd.
@@ -333,12 +329,12 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`snelheid` korter.
+De runtime is {eval}`keer_sneller` keer korter.
 ```
 
-```python
-print("De runtime is ", lengte-lengte_2, "seconden korter. ")
-```
+
+
+
 
 ## Aan de slag met deeltjes
 Zoom je heel ver in, dan zie je deeltjes rond vliegen.
@@ -517,8 +513,9 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    if (np.abs(particle.r[0]) >= 10): 
-        particle.v[0] = -1*particle.v[0] #De richting laten omdraaien
+### YOUR CODE HERE ###
+    if (np.abs(particle.r[0]) >= 10):
+        particle.v[0] *= -1
     return dot,
 ```
 
