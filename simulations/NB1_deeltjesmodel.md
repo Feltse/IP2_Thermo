@@ -63,8 +63,8 @@ plt.figure()
 plt.xlabel('$t$(s)')
 plt.ylabel('$x$(m)')
 
-plt.plot(t,x_1,'r.', markersize=1, label='fietser 1')
-plt.plot(t,x_2,'b.', markersize=1, label='fietser 2')
+plt.plot(t,x_1,'r.', markersize=2, label='fietser 1')
+plt.plot(t,x_2,'b.', markersize=2, label='fietser 2')
 
 plt.show()
 ```
@@ -109,8 +109,8 @@ plt.figure()
 plt.xlabel('$t$(s)')
 plt.ylabel('$x$(m)')
 
-plt.plot(t,x_1,'r.', markersize=1, label='fietser 1')
-plt.plot(t,x_2,'b.', markersize=1, label='fietser 2')
+plt.plot(t,x_1,'r.', markersize=2, label='fietser 1')
+plt.plot(t,x_2,'b.', markersize=2, label='fietser 2')
 
 plt.show()
 
@@ -219,7 +219,7 @@ import matplotlib.pyplot as plt
 
 plt.figure()
 for particle in particle_array:
-    plt.plot(particle.r[0],particle.r[1],'k.')
+    plt.plot(particle.r[0],particle.r[1],'k.') #Het plotten van de positie van elk deeltje
 plt.show()
 ```
 
@@ -266,7 +266,7 @@ particle_list = []
 v_array = np.random.randint(-5, 5, 10)
 
 for i in range(0, 10): 
-    particle_list.append(ParticleClass(m=1.0, v=[v_array[i], 0], r=[start_x, 0.0],R=1.0))
+    particle_list.append(ParticleClass(m=1.0, v=[v_array[i], 0], r=[start_x, 0.0],R=1.0)) #De tien deeltjes
 
 plt.figure(figsize=(8, 6))
 
@@ -517,9 +517,8 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
     if (np.abs(particle.r[0]) >= 10): 
-        particle.v[0] = -1*particle.v[0]
+        particle.v[0] = -1*particle.v[0] #De richting laten omdraaien
     return dot,
 ```
 
@@ -557,11 +556,10 @@ def init():
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    ### YOUR CODE HERE ###
     if (np.abs(particle.r[0]) >= 10): 
-        particle.v[0] = -1*particle.v[0]
+        particle.v[0] = -1*particle.v[0] #De x-richting laten omdraaien
     if (np.abs(particle.r[1]) >= 10): 
-        particle.v[1] = -1*particle.v[1]
+        particle.v[1] = -1*particle.v[1] #De y-richting laten omdraaien
     return dot,
 
 # Create animation
@@ -613,21 +611,17 @@ class ParticleClass:
 
     def update_position(self):
         self.r += self.v * dt
-    
+
+    #Het toevoegen van de versnelling
     def update_velocity(self, a):
         self.v[1] += a*dt
 
-    def update_position(self):
-        self.r += self.v * dt
-    
-    def update_velocity(self, a):
-        self.v[1] += a*dt
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
 particle = ParticleClass(m=1.0, v=[5.0, 9.0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
-a = -9.81
+a = -9.81 #De valversnelling van de zwaartekracht
 # Create the figure and axis
 fig, ax = plt.subplots()
 ax.set_xlim(-10, 10)
@@ -653,7 +647,7 @@ def update(frame):
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
     if (np.abs(particle.r[0]) >= 10): 
-        particle.v[0] = -1*particle.v[0]
+        particle.v[0] = -1*particle.v[0] #De deeltjes laten botsen met de wand
     if (np.abs(particle.r[1]) >= 10): 
         particle.v[1] = -1*particle.v[1]
     return dot,
