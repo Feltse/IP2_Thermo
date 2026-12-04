@@ -114,6 +114,20 @@ Laten we aannemen dat de zuiger altijd in de horizontale richting verplaatst en 
 Een aantal van de grootheden die we tot nu toe constant hielden, worden in deze simulatie variabel. Dat komt doordat de verplaatsing van de zuiger zorgt voor een verandering (zoals een verandering in de afmeting van het volume). We maken daarom eerst een aantal variabelen aan die bij het volume horen:
 
 ```python
+# ruimte voor uitwerking
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
 box_height = BOX_SIZE_0     # hoogte van beheersvolume
 box_length = BOX_SIZE_0     # breedte van beheersvolume
 impulse_outward = 0.0       # totale stoot van deeltjes naar buiten gericht
@@ -162,9 +176,16 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
-    return 0.0
+    temp = 0.0
+    f = 2
+    m = particles[0].m*1.660e-27
+    v_sum = 0
+    
+    for p in particles: 
+        v_sum += p.v[0]**2 + p.v[1]**2
+    v_avg = v_sum/len(particles)
+    temp = m*v_avg/(f*k)
+    return temp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -244,6 +265,7 @@ Hieronder draaien we een kleine simulatie om te kijken of we de box kleiner zien
 # Deel van de animated simulatie
 from matplotlib.animation import FuncAnimation
 from IPython.display import HTML
+from scipy.constants import k
 
 fig, ax = plt.subplots()
 ax.set_xlabel('x')
@@ -310,10 +332,10 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.v[0] = -1*particle.v[0] - v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.v[0] = -1*particle.v[0] + v_piston
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
