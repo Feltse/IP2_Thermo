@@ -789,7 +789,9 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-frame_array = np.linspace(0, 800, 800)
+frame_array = np.linspace(0, 800, 800) #Een array voor de tijd
+
+#Het plotten van het totaal aantal botsingen als functie van de tijd
 plt.figure(figsize=[8, 6])
 plt.plot(frame_array, np.cumsum(botsingen), "k.", ms=1)
 plt.xlim(0, 800)
