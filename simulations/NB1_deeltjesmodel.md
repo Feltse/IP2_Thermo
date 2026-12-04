@@ -610,7 +610,8 @@ class ParticleClass:
         self.R = R                         # radius of the particle
 
     def update_position(self):
-        self.r += self.v * dt
+        self.r[0] += self.v[0] * dt
+        self.r[1] += self.v[1] * dt + 1/2 * a * dt**2 
 
     #Het toevoegen van de versnelling
     def update_velocity(self, a):
@@ -640,9 +641,9 @@ def init():
     return dot,
 
 # Update function for each frame
-def update(frame):
-    particle.update_velocity(a)
+def update(frame): 
     particle.update_position()
+    particle.update_velocity(a)
     
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
@@ -758,8 +759,10 @@ num_steps = 500  # number of time steps
 particleA = ParticleClass(m=1.0, v=[0, 0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
 particleB = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)
-track_x = []
-track_y = []
+track_x_A = []
+track_x_B = []
+track_y_A = []
+track_y_B = []
 
 # Create the figure and axis
 fig, ax = plt.subplots()
@@ -846,10 +849,10 @@ Jouw antwoord.
 # Maken van de class met botsing
 class ParticleClass:
     def __init__(self, m, v, r, R):
-        self.m = m                  
-        self.v = np.array(v, dtype=float)  
-        self.r = np.array(r, dtype=float)  
-        self.R = R 
+        self.m = m 
+        self.v = np.array(v, dtype=float)
+        self.r = np.array(r, dtype=float)
+        self.R = R
 
     def update_position(self):
         self.r += self.v * dt  
@@ -858,7 +861,7 @@ class ParticleClass:
         dx = self.r[0] - other.r[0]
         dy = self.r[1] - other.r[1]
         rr = self.R + other.R
-        return  dx**2+dy**2 < rr**2 
+        return  dx**2+dy**2 < rr**2 #Voorwaarde voor botsing
 ```
 
 ```python
