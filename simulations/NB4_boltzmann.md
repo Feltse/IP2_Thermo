@@ -385,9 +385,9 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(7000):
     take_time_step(particles)
-    if i % 250 == 0:
+    if (i % 250 == 0 and i >= 2000):
         speeds = [np.linalg.norm(p.v) for p in particles]
         partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
