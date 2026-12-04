@@ -221,9 +221,17 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+# 2 dimensies, niks gezegd over temperatuur (omdat we die moeten bepalen), de massa is N keer de massa van een watermolecuul. de gedeeld door 2's vallen tegen elkaar weg.
+# De snelheid is de cumulatieve snelheid van alle deeltjes gedeeld door het aantal deeltjes, dus die moet je optellen.
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
+    f = 2
+    m = particles[23].m*1.66e-27
+    v_deeltjes = 0
+    for p in particles:
+        v_deeltjes += p.v[0]**2 + p.v[1]**2
+    v_gem = v_deeltjes/N
+    temp = m*v_gem**2/(f*k)
     return temp
 ```
 
