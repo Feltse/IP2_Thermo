@@ -221,9 +221,18 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
+from scipy.constants import k
+
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = 0.0
+    f = 2
+    m = particles[0].m*1.660e-27
+    v_sum = 0
+    
+    for p in particles: 
+        v_sum += p.v[0]**2 + p.v[1]**2
+    v_avg = v_sum/len(particles)
+    temp = m*v_avg/(f*k)
     return temp
 ```
 
@@ -246,13 +255,13 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel("Time (ns)")
+plt.ylabel("Temperatuur (K)")
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times, temperatures, "k.")
 plt.show()
 ```
 
@@ -347,7 +356,11 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures[i] = pressure
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -376,8 +389,25 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+particles2 = []
+pressures2 = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+N = 40
+BOX_SIZE_0 = 10
 
+create_particles(particles2)
+for i in range(100):
+    take_time_step(particles2)
+    # vastleggen van druk per tijdstap
+    pressures[i] = pressure
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -424,9 +454,19 @@ pressures = np.zeros(N_steps, dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(500):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures[i] = pressure
 
-### YOUR CODE HERE ###
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
 
+plt.plot(times, pressures, '-r')
+
+plt.show()
+print(np.mean(pressures))
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -437,7 +477,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Het aantal deeltjes is zeer weinig en de snelheden van de deeltjes zijn te laag waardoor de temperatuur van de fietsband te laag is. De snelheid is nu 1.0 m/s terwijl dat in werkelijkheid ongeveer 400 m/s is. Volgens de formule $P\cdot V = n\cdot R\cdot T$ wordt de druk dan ook veel te klein. 
 ```
 
 
@@ -449,7 +489,9 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Door de druk van alle deeltjes op te tellen zal de som een exponentiële term van $\alpha$ bevatten. De som wordt een meetkundige reeks die convergeert naar onderstaande waarde. 
+
+$\sum_{i=0}^{\infty}(\alpha^i) =  \frac{1}{1-\alpha}$
 ```
 
 
@@ -479,7 +521,13 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+def pressure(m, N, v_avg, A): 
+    return m*N*(v_avg)**2/(A*2)
+
+P = pressure(1.0, 40, 1.0, 100)
+
+print("De gemiddelde druk is P = ", P, ". ")
+print("De waarde lijkt goed overeen te komen met de waarde op de assen in de bovenstaande grafiek. Dit bevestigd de code. ")
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -493,7 +541,26 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+Er geldt onderstaande formule, deze geldt in drie dimensies. 
+
+$P = \frac{F}{A} = \frac{dp / dt}{l^2} \approx \frac{\Delta p}{l^2\Delta t} = \frac{\Delta p_x + \Delta p_y + \Delta p_z}{l^2\Delta t} = $
+
+Voor de gemiddelde druk geldt de volgende formule. 
+
+$\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i} + 2m_iv_{y,i} + 2m_iv_{z,i}}{l^2\Delta t} = \sum_{i=1}^{N} \frac{\frac{2mv_x}{2l/v_x} + \frac{2mv_y}{2l/v_y} + \frac{2mv_z}{2l/v_z}}{l^2} = \frac{m}{l^3} \sum_{i=1}^{N} v_{i}^2 = \frac{mN}{V} \left< v^2\right>$
+
+Er geldt dus de volgende formule voor de gemiddelde druk. 
+
+$\left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3} = \frac {N\cdot f\cdot k\cdot T}{3\cdot V} = \frac {N\cdot k\cdot T}{V}$
+
+Er geldt ook de algemene gaswet, zie de volgende formule. 
+
+$P\cdot V = n\cdot R\cdot T$
+
+Hierdoor geldt er dus voor de constanten de volgende formule. 
+
+$n\cdot R = N\cdot k \implies R = N_A\cdot k$
 ```
 
 

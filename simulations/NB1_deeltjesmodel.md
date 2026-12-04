@@ -80,8 +80,41 @@ Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seco
 
 ```python
 %reset -f  #clears memory as we don't need it further down 
-# Er zullen minder datapunten zijn, en de afgelegde weg zou hetzelfde moeten blijven, aangezien dt evenveel groter wordt als dat er minder datapunten zijn. Voor elke stap neemt de afgelegde weg meer toe.
-# Maar er zijn minder stappen, zodat aan het einde je bij dezelfde x-waarde uitkomt.
+
+# Beginwaarden
+dt = 2                #s
+t_e = 10                   #s
+N = int(t_e/dt)+1
+t = np.arange(0,t_e+dt,dt) #s
+
+# fietser 1
+x_1 = np.zeros(N)          #m     maakt array van lengte N met alleen maar waarde 0.
+v_1 = 5                    #m/s
+
+# fietser 2
+x_2 = np.zeros(N)          #m     
+v_2 = np.zeros(N)          #m/s     
+a_2 = .5                   #m/s^2     
+
+# Uitvoeren van de simulatie
+for i in range(0,N-1):
+    x_1[i+1] = x_1[i] + v_1*dt
+    
+    x_2[i+1] = x_2[i] + v_2[i]*dt
+    v_2[i+1] = v_2[i] + a_2*dt
+
+# Plotten van de gegevens.    
+plt.figure()
+
+plt.xlabel('$t$(s)')
+plt.ylabel('$x$(m)')
+
+plt.plot(t,x_1,'r.', markersize=2, label='fietser 1')
+plt.plot(t,x_2,'b.', markersize=2, label='fietser 2')
+
+plt.show()
+
+#Er zullen minder datapunten worden geplot, de afgelegde weg zou echter hetzelfde moeten blijgven aangezien dt groter wordt en bij constante snelheid dx ook groter wordt. 
 ```
 
 ## Naar een deeltjesmodel
@@ -228,23 +261,20 @@ En als je wilt gaan voor een uitdaging:
 
 ```python
 ### YOUR CODE HERE ###
-particle_array_2 = []
-v_array = np.random.randint(-5,5,10)
-for i in range(10):
-    particle_array_2.append(ParticleClass(m=1.0, v=[v_array[i], 0], r=[i, 0.0],R=1.0))
+particle_list = []
 
-dt = 1.0
+v_array = np.random.randint(-5, 5, 10)
 
-plt.figure(figsize = (8,6))
+for i in range(0, 10): 
+    particle_list.append(ParticleClass(m=1.0, v=[v_array[i], 0], r=[start_x, 0.0],R=1.0)) #De tien deeltjes
 
-for particle, particle_object in enumerate(particle_array_2):
-    plt.plot(particle_object.r[0], particle_object.r[1], 'k.')
-    particle_object.update_position(dt)
-    plt.plot(particle_object.r[0], particle_object.r[1], 'r.')
+plt.figure(figsize=(8, 6))
+
+for particle, particle_object in enumerate(particle_list): 
+    plt.plot(particle_object.r[0], particle_object.r[1], "k.")
+    particle_object.update_position(1.0)
+    plt.plot(particle_object.r[0], particle_object.r[1], "r.")
 plt.show()
-    
-
-
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -277,7 +307,14 @@ lengte_langzaam = eind - start
 
 print("Dit kostte ", lengte_langzaam, "seconde!")
 
-keer_sneller = lengte_langzaam/lengte_snel
+start_2 = time.time()
+
+new_array = np.append(array,np.random.rand(1, N))
+
+eind_2 = time.time()
+lengte_2 = eind_2 - start_2
+print("Dit kostte ", lengte, " en ", lengte_2, "seconde!")
+snelheid = lengte-lengte_2
 ```
 
 Idealiter draaien we de bovenstaande code een aantal keer zodat we een goede schatting hebben van de rekentijd.
@@ -296,12 +333,12 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`keer_sneller` keer korter.
+De runtime is {eval}`snelheid` korter.
 ```
 
-
-
-
+```python
+print("De runtime is ", lengte-lengte_2, "seconden korter. ")
+```
 
 ## Aan de slag met deeltjes
 Zoom je heel ver in, dan zie je deeltjes rond vliegen.
@@ -480,9 +517,8 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
-    if (np.abs(particle.r[0]) >= 10):
-        particle.v[0] *= -1
+    if (np.abs(particle.r[0]) >= 10): 
+        particle.v[0] = -1*particle.v[0] #De richting laten omdraaien
     return dot,
 ```
 
@@ -520,11 +556,10 @@ def init():
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-    ### YOUR CODE HERE ###
-    if (np.abs(particle.r[0]) >= 10):
-        particle.v[0] *= -1
-    if (np.abs(particle.r[1]) >= np.abs(10)):
-        particle.v[1] *= -1
+    if (np.abs(particle.r[0]) >= 10): 
+        particle.v[0] = -1*particle.v[0] #De x-richting laten omdraaien
+    if (np.abs(particle.r[1]) >= 10): 
+        particle.v[1] = -1*particle.v[1] #De y-richting laten omdraaien
     return dot,
 
 # Create animation
@@ -566,7 +601,7 @@ class ParticleClass:
 
 
 ```python
-# Maken van de class met versnelling
+# Maken van de class met versnelling![download.png](attachment:2c9ea374-faa4-41b0-84bd-ef18aec4710d.png)
 class ParticleClass:
     def __init__(self, m, v, r, R):
         self.m = m                         # mass of the particle
@@ -576,14 +611,15 @@ class ParticleClass:
 
     def update_position(self):
         self.r += self.v * dt
-    
+
+    #Het toevoegen van de versnelling
     def update_velocity(self, a):
         self.v[1] += a*dt
+
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
-a = -9.81
-particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
+particle = ParticleClass(m=1.0, v=[5.0, 9.0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
 a = -9.81 #De valversnelling van de zwaartekracht
 # Create the figure and axis
@@ -610,10 +646,10 @@ def update(frame):
     
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
-    if (np.abs(particle.r[0]) >= 10):
-        particle.v[0] *= -1
-    if (np.abs(particle.r[1]) >= np.abs(10)):
-        particle.v[1] *= -1
+    if (np.abs(particle.r[0]) >= 10): 
+        particle.v[0] = -1*particle.v[0] #De deeltjes laten botsen met de wand
+    if (np.abs(particle.r[1]) >= 10): 
+        particle.v[1] = -1*particle.v[1]
     return dot,
 
 # Create animation
@@ -721,11 +757,9 @@ dt = 0.1         # time step
 num_steps = 500  # number of time steps
 particleA = ParticleClass(m=1.0, v=[0, 0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
-particleB = ParticleClass(m=1.0, v=[0, 2], r=[1.0, 0.0],R=1.0)
-track_x_A = []
-track_y_A = []
-track_x_B = []
-track_y_B = []
+particleB = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)
+track_x = []
+track_y = []
 
 # Create the figure and axis
 fig, ax = plt.subplots()
