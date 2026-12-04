@@ -165,7 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N): 
+        vx = 0
+        vy = V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -176,11 +180,30 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+particles = []
+create_uniform_particles(particles)
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps(l, v_0, dt):
+   return int(2*l/(v_0*dt))
 
-### YOUR CODE HERE ###
+num_steps = calculate_num_steps(BOX_SIZE_0, V_0, DT)
+num_steps_array = np.linspace(0, num_steps, num_steps)
+
+kinetic_energy_x = np.zeros(num_steps)
+kinetic_energy_y = np.zeros(num_steps)
+
+for i in range(0, num_steps): 
+    take_time_step(particles)
+    for p in particles: 
+        kinetic_energy_x[i] += 1/2*p.m*(p.v[0])**2
+        kinetic_energy_y[i] += 1/2*p.m*(p.v[1])**2
+
+plt.figure(figsize=(8, 6))
+plt.plot(num_steps_array, kinetic_energy_x)
+plt.plot(num_steps_array, kinetic_energy_y)
+plt.xlabel("Tijd (ns)")
+plt.ylabel("Kinetische energie (J)")
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -349,6 +372,8 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
+from scipy.constants import k
+from scipy.optimize import curve_fit
 
 particles = []
 num_bins = 20
@@ -360,17 +385,35 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(7000):
     take_time_step(particles)
-    if i % 250 == 0:
+    if (i % 250 == 0 and i >= 2000):
         speeds = [np.linalg.norm(p.v) for p in particles]
         partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+def maxwell2d(v,a): 
+    return a*v*np.exp(-1/2*a*v**2)
+
+velocity = bins[:-1] + 1/2*(bins[0] + bins[1])
+val, cov = curve_fit(maxwell2d, velocity, norm_counts)
+
+x_test = np.linspace(0, len(velocity), 10000)
+y_fit = maxwell2d(x_test,*val)
+
+print(val[0])
+
+m = 1.0*1.660e-27
+T = m/(val[0]*k)
+print(T)
+print("Dit is dezelfde temperatuur die ook bij een eerdere opgave is verkregen. ")
+
+plt.stairs(norm_counts, bins, fill="True")
+plt.plot(x_test, y_fit, "r--")
+plt.xlim(0, 4)
+plt.show()
 ```
 
 ```{exercise}
