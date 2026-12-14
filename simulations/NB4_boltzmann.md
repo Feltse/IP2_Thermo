@@ -165,7 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = V_0        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -177,10 +181,35 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps():
+   return int(np.ceil(2*BOX_SIZE_0/(V_0*DT)))
 
-### YOUR CODE HERE ###
+num_steps = calculate_num_steps() # De cel hieronder gebruikt ook num_steps, dus dat is handig om te hebben
+
+# We hebben een berekening voor kinetische energie, maar die is voor de richtingen samen. We moeten ze apart berekenen, met de eerste berekening voor de tijdstap om de beginsituatie te laten zien.
+# We moeten ook steeds alles resetten.
+
+particles = []
+create_uniform_particles(particles)
+
+E_x = []
+E_y = []
+
+for i in range(num_steps):
+    E_x.append(sum(0.5 * p.m * p.v[0]**2 for p in particles))
+    E_y.append(sum(0.5 * p.m * p.v[1]**2 for p in particles))
+    take_time_step(particles)
+
+t = np.arange(num_steps) * DT
+
+plt.figure()
+plt.plot(t, E_x, label = '$E_{kin,x}$')
+plt.plot(t, E_y, label = '$E_{kin,y}$')
+plt.xlabel('tijd')
+plt.ylabel('Kinetische energie')
+plt.legend()
+plt.show()
+# Je ziet dat door botsingen de energie wordt overgedragen van de y naar de x-richting, en rond een gemiddelde komt te fluctueren.
 ```
 
 <!-- #region tags=[] -->
@@ -369,8 +398,32 @@ for i in range(5000):
 
 norm_counts = tot_counts / 20
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+def maxwell2d(v,a, m = 1.0):
+    return m * v / a * np.exp(-m * v**2 / (2 * a)) # Want a = k * T
+
+# We fitten tegen de middens, want bins bevat 21 punten, inclusief randen, en norm_counts niet, dus 20 punten.
+v_centers = (bins[:-1] + bins[1:]) / 2
+
+# Standaard curvefit met beginschatting
+popt, pcov = curve_fit(maxwell2d, v_centers, norm_counts, p0=[1.0])
+kT_fit = popt[0]
+kT_err = np.sqrt(pcov[0, 0])
+print(f"kT = {kT_fit:.3f} ± {kT_err:.3f}")
+
+# Nu kunnen we de data en fit samen plotten
+plt.figure()
+plt.stairs(norm_counts, bins, fill=True, alpha=0.5, label='simulatie')
+v = np.linspace(0, 3*V_0, 200)
+plt.plot(v, maxwell2d(v, *popt), 'r-', label=f'fit: kT = {kT_fit:.2f}')
+plt.xlabel('Speed')
+plt.ylabel('Kansdichtheid')
+plt.legend()
+plt.show()
+```
+
+```python
+# Exercise 4: in 2D heeft elke deeltje twee vrijheidsgraden met elk 1/2 * kT, dus de gemiddelde kinetische energie is kT.
+# Alle deeltjes beginnen met snelheid V_0, dus kT = 1/2 * m * V_0^2 = 0.5. Dit komt redelijk goed overeen met de simulatie!
 ```
 
 ```{exercise}
